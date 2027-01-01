@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SSA Tennis Tournament 5</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  /* Brand tokens sampled from the Shayaan Sports Academy logo */
+  :root {
+    --ink: #130E30; --ink-2: #0B0921; --indigo: #231A4A; --purple: #52278F;
+    --aqua: #52C5BC; --green: #2EB24B; --mint: #8AD3A0; --lime: #E4EC2A; --white: #FFFFFF;
+    --W: 1240px; --H: 1754px;            /* A4 at 150 css-px/in, rendered 2x = 300 dpi */
+    --inner-l: 94px; --mid: 620px;
+    --net-y: 772px; --service-y: 1296px; --base-y: 1652px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: var(--W); height: var(--H); background: var(--ink); }
+  body { font-family: 'Archivo', sans-serif; color: var(--white); -webkit-font-smoothing: antialiased; }
+  .poster { position: relative; width: var(--W); height: var(--H); overflow: hidden; isolation: isolate; }
+  .abs { position: absolute; z-index: 5; }
+  .layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .anton { font-family: 'Anton', sans-serif; font-weight: 400; line-height: .84; text-transform: uppercase; }
+  .kicker { font-variation-settings: 'wdth' 118; font-weight: 800; font-size: 19px; letter-spacing: .2em; text-transform: uppercase; color: var(--mint); display: flex; align-items: center; gap: 12px; }
+  .kicker::before { content: ""; width: 34px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--green), var(--lime)); }
+
+  /* Top bar */
+  .topbar { left: 60px; right: 64px; top: 40px; height: 104px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 18px; background: var(--white); border-radius: 20px; padding: 12px 28px 12px 16px; box-shadow: 0 14px 36px rgba(5,4,20,.45); }
+  .brand .mark { height: 92px; display: block; }
+  .brand .word { height: 54px; display: block; }
+  .tag { border: 2px solid rgba(255,255,255,.75); border-radius: 40px; padding: 11px 22px 10px; font-variation-settings: 'wdth' 118; font-weight: 800; font-size: 15px; letter-spacing: .2em; text-transform: uppercase; background: rgba(19,14,48,.35); }
+  .tag b { color: var(--lime); }
+
+  /* Hero */
+  .hero { left: 64px; top: 176px; width: 1112px; }
+  .row1 { display: flex; align-items: flex-end; gap: 34px; margin-bottom: 22px; }
+  .ord { color: var(--lime); font-size: 150px; transform: skewX(-8deg); transform-origin: bottom left; display: flex; align-items: flex-start; }
+  .ord sup { font-size: .42em; line-height: 1; margin: 6px 0 0 4px; }
+  .academy { padding-bottom: 4px; }
+  .academy .ed { font-variation-settings: 'wdth' 120; font-weight: 700; font-size: 17px; letter-spacing: .32em; text-transform: uppercase; color: var(--mint); margin-bottom: 8px; }
+  .academy .nm { font-variation-settings: 'wdth' 112; font-weight: 900; font-style: italic; font-size: 48px; line-height: .98; text-transform: uppercase; }
+  .title { transform: skewX(-8deg); transform-origin: bottom left; }
+  .title .ln { display: block; width: max-content; white-space: nowrap; text-shadow: 0 10px 34px rgba(8,6,28,.55); }
+  .title .ln + .ln { margin-top: 12px; }
+
+  /* Net band */
+  .net { left: 0; right: 0; top: var(--net-y); height: 132px; background: var(--ink-2); z-index: 4; }
+  .net::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 44px; background: linear-gradient(rgba(5,4,16,.55), rgba(5,4,16,0)); }
+  .net .mesh { position: absolute; inset: 0; }
+  .net .tape { position: absolute; left: 0; right: 0; top: -6px; height: 15px; background: var(--white); box-shadow: 0 3px 0 rgba(0,0,0,.25); }
+  .net .inner { position: absolute; left: 64px; right: 64px; top: 9px; bottom: 0; display: flex; align-items: center; justify-content: space-between; }
+  .date { display: flex; align-items: center; gap: 18px; }
+  .date .dd { font-size: 108px; color: var(--lime); transform: skewX(-8deg); }
+  .date .mm { font-variation-settings: 'wdth' 112; font-weight: 900; font-style: italic; font-size: 38px; line-height: .95; text-transform: uppercase; }
+  .date .mm small { display: block; font-size: 15px; font-style: normal; font-weight: 700; letter-spacing: .3em; color: var(--aqua); margin-top: 8px; }
+  .venue { display: flex; align-items: center; gap: 16px; }
+  .venue svg { width: 40px; height: 52px; flex: none; }
+  .venue p { font-weight: 800; font-size: 21px; line-height: 1.3; letter-spacing: .05em; text-transform: uppercase; }
+  .venue p span { color: var(--lime); }
+
+  /* Service boxes */
+  .box { top: calc(var(--net-y) + 160px); width: 440px; }
+  .prize { left: calc(var(--inner-l) + 44px); }
+  .cats { left: calc(var(--mid) + 44px); }
+  .prize .kicker { margin-bottom: 16px; }
+  .cats .kicker { margin-bottom: 10px; }
+  .lbl { font-variation-settings: 'wdth' 118; font-weight: 800; font-size: 17px; letter-spacing: .24em; text-transform: uppercase; opacity: .9; }
+  .val { font-size: 108px; transform: skewX(-8deg); transform-origin: bottom left; display: flex; align-items: flex-start; gap: 6px; margin: 13px 0 20px; }
+  .val.ru { font-size: 70px; margin-bottom: 18px; }
+  .val .rs { font-family: 'Archivo'; font-weight: 800; font-size: .42em; margin-top: .14em; color: var(--lime); }
+  .gift { display: inline-flex; align-items: center; gap: 12px; background: linear-gradient(120deg, var(--lime), #B9E27C 60%, var(--mint)); color: var(--indigo); border-radius: 40px; padding: 9px 20px 9px 14px; font-variation-settings: 'wdth' 108; font-weight: 800; font-size: 17px; }
+  .gift svg { width: 24px; height: 24px; }
+
+  .cats ol { list-style: none; counter-reset: c; }
+  .cats li { counter-increment: c; display: grid; grid-template-columns: 50px 1fr auto; align-items: center; padding: 7px 0 7px; border-bottom: 2px dashed rgba(138,211,160,.32); }
+  .cats li:last-child { border-bottom: 0; }
+  .cats li::before { content: "0" counter(c); font-family: 'Anton'; font-size: 26px; color: var(--lime); transform: skewX(-8deg); }
+  .cats b { font-variation-settings: 'wdth' 104; font-weight: 900; font-style: italic; font-size: 26px; line-height: 1.05; text-transform: uppercase; display: block; white-space: nowrap; }
+  .cats span { font-variation-settings: 'wdth' 112; font-weight: 700; font-size: 13.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--aqua); display: block; margin-top: 4px; }
+  .cats em { font-style: normal; font-variation-settings: 'wdth' 108; font-weight: 800; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--indigo); background: var(--lime); border-radius: 30px; padding: 6px 13px 5px; }
+
+  /* Back court */
+  .rules { left: calc(var(--inner-l) + 44px); top: calc(var(--service-y) + 32px); width: 584px; }
+  .rules .kicker { margin-bottom: 16px; }
+  .rules ul { list-style: none; }
+  .rules li { position: relative; padding-left: 34px; font-weight: 600; font-size: 19px; line-height: 1.25; margin-bottom: 9px; color: rgba(255,255,255,.92); }
+  .rules li::before { content: ""; position: absolute; left: 0; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(225deg, var(--mint), var(--lime)); box-shadow: inset 4px 4px 0 -1px var(--green); }
+  .rules li b { font-weight: 850; color: var(--white); }
+
+  .contact { left: 736px; top: calc(var(--service-y) + 28px); width: 386px; background: var(--white); color: var(--indigo); border-radius: 22px; padding: 22px 30px 20px; box-shadow: 0 18px 44px rgba(5,4,20,.5); }
+  .contact .kicker { color: var(--purple); margin-bottom: 16px; }
+  .person + .person { border-top: 2px dashed rgba(35,26,74,.18); margin-top: 11px; padding-top: 11px; }
+  .person .n { font-variation-settings: 'wdth' 112; font-weight: 800; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--purple); }
+  .person .t { font-family: 'Anton'; font-size: 33px; line-height: 1.12; letter-spacing: .02em; }
+
+  .foot { left: 80px; right: 80px; top: calc(var(--base-y) + 26px); text-align: center; font-weight: 600; font-style: italic; font-size: 15px; line-height: 1.4; letter-spacing: .02em; color: rgba(255,255,255,.82); }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <!-- Ground -->
+  <svg class="layer" viewBox="0 0 1240 1754" aria-hidden="true">
+    <defs>
+      <radialGradient id="gP" cx="12%" cy="10%" r="55%"><stop offset="0" stop-color="#52278F" stop-opacity=".75"/><stop offset="1" stop-color="#52278F" stop-opacity="0"/></radialGradient>
+      <radialGradient id="gT" cx="88%" cy="30%" r="45%"><stop offset="0" stop-color="#3CB48A" stop-opacity=".30"/><stop offset="1" stop-color="#3CB48A" stop-opacity="0"/></radialGradient>
+      <linearGradient id="court" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E2A62"/><stop offset=".55" stop-color="#1A2257"/><stop offset="1" stop-color="#140F36"/></linearGradient>
+      <radialGradient id="gC" cx="50%" cy="0%" r="70%"><stop offset="0" stop-color="#52C5BC" stop-opacity=".16"/><stop offset="1" stop-color="#52C5BC" stop-opacity="0"/></radialGradient>
+      <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 -.62"/></filter>
+    </defs>
+    <rect width="1240" height="1754" fill="#130E30"/>
+    <rect width="1240" height="1754" fill="url(#gP)"/>
+    <rect width="1240" height="1754" fill="url(#gT)"/>
+    <rect x="0" y="772" width="1240" height="982" fill="url(#court)"/>
+    <rect x="0" y="772" width="1240" height="982" fill="url(#gC)"/>
+    <rect width="1240" height="1754" filter="url(#grain)" opacity=".12"/>
+  </svg>
+
+  <!-- Ribbons + logo-style ball -->
+  <svg class="layer" viewBox="0 0 1240 1754" aria-hidden="true" style="z-index:1">
+    <defs>
+      <linearGradient id="rPurple" gradientUnits="userSpaceOnUse" x1="1240" y1="60" x2="760" y2="780"><stop offset="0" stop-color="#6A33B5"/><stop offset=".55" stop-color="#46288A"/><stop offset="1" stop-color="#24306A"/></linearGradient>
+      <linearGradient id="rTeal" gradientUnits="userSpaceOnUse" x1="1200" y1="80" x2="800" y2="760"><stop offset="0" stop-color="#3A9A86"/><stop offset=".5" stop-color="#55C6BC"/><stop offset="1" stop-color="#3CB48A"/></linearGradient>
+      <linearGradient id="rNavy" gradientUnits="userSpaceOnUse" x1="1240" y1="100" x2="900" y2="760"><stop offset="0" stop-color="#2A2A64"/><stop offset="1" stop-color="#22456E"/></linearGradient>
+      <linearGradient id="rTeal2" gradientUnits="userSpaceOnUse" x1="0" y1="1500" x2="400" y2="1754"><stop offset="0" stop-color="#3CB48A"/><stop offset="1" stop-color="#55C6BC"/></linearGradient>
+      <linearGradient id="bBody" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E6EE22"/><stop offset=".45" stop-color="#B9E27C"/><stop offset="1" stop-color="#7FD3A6"/></linearGradient>
+      <linearGradient id="bCap" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2EB24B"/><stop offset=".55" stop-color="#5CC163"/><stop offset="1" stop-color="#E4EC2A"/></linearGradient>
+      <mask id="bMask" maskUnits="userSpaceOnUse" x="-110" y="-110" width="220" height="220">
+        <circle r="100" fill="#fff"/>
+        <g transform="rotate(45)" fill="none" stroke="#000" stroke-width="11"><circle cx="-142" r="100"/><circle cx="142" r="100"/></g>
+      </mask>
+      <clipPath id="capL"><circle cx="-142" r="100" transform="rotate(45)"/></clipPath>
+      <clipPath id="capR"><circle cx="142" r="100" transform="rotate(45)"/></clipPath>
+      <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="22"/></filter>
+    </defs>
+    <g id="ribbons"></g>
+    <circle cx="1078" cy="300" r="120" fill="#E4EC2A" opacity=".16" filter="url(#soft)"/>
+    <g transform="translate(1078 300) scale(.9)"><g mask="url(#bMask)">
+      <circle r="100" fill="url(#bBody)"/>
+      <circle r="100" fill="url(#bCap)" clip-path="url(#capL)"/>
+      <circle r="100" fill="url(#bCap)" clip-path="url(#capR)"/>
+    </g></g>
+  </svg>
+
+  <!-- Court lines -->
+  <svg class="layer" viewBox="0 0 1240 1754" aria-hidden="true" style="z-index:2">
+    <g stroke="#FFFFFF" stroke-width="6" fill="none" stroke-linecap="square" opacity=".82">
+      <path d="M40 772V1652M1200 772V1652M94 772V1652M1146 772V1652M94 1296H1146M620 772V1296M620 1652V1632"/>
+      <path d="M40 1652H1200" stroke-width="9"/>
+    </g>
+  </svg>
+
+  <div class="abs topbar">
+    <div class="brand">
+      <img class="mark" src="assets/logo-mark.png" alt="">
+      <img class="word" src="assets/logo-wordmark.png" alt="Shayaan Sports Academy">
+    </div>
+    <div class="tag">Singles &amp; Doubles <b>·</b> 4 Clay Courts</div>
+  </div>
+
+  <div class="abs hero">
+    <div class="row1">
+      <div class="anton ord">5<sup>TH</sup></div>
+      <div class="academy">
+        <div class="ed">Edition · 2027</div>
+        <div class="nm">Shayaan Sports<br>Academy</div>
+      </div>
+    </div>
+    <div class="title anton">
+      <span class="ln" id="t1">Tennis</span>
+      <span class="ln" id="t2">Tournament</span>
+    </div>
+  </div>
+
+  <div class="abs net" data-bleed>
+    <svg class="mesh" width="100%" height="100%" aria-hidden="true">
+      <defs>
+        <pattern id="netp" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 0H22M0 0V22" stroke="#8AD3A0" stroke-opacity=".16" stroke-width="2"/></pattern>
+        <linearGradient id="netfade"><stop offset="0" stop-color="#0B0921" stop-opacity="0"/><stop offset=".5" stop-color="#0B0921" stop-opacity=".6"/><stop offset="1" stop-color="#0B0921" stop-opacity="0"/></linearGradient>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#netp)"/>
+      <rect width="100%" height="100%" fill="url(#netfade)"/>
+    </svg>
+    <div class="tape"></div>
+    <div class="inner">
+      <div class="date">
+        <div class="anton dd">30–31</div>
+        <div class="mm">January<br>2027<small>Sat – Sun</small></div>
+      </div>
+      <div class="venue">
+        <svg viewBox="0 0 40 52" aria-hidden="true"><defs><linearGradient id="pin" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E4EC2A"/><stop offset="1" stop-color="#8AD3A0"/></linearGradient></defs><path d="M20 2C10 2 2 10 2 20c0 13 18 30 18 30s18-17 18-30C38 10 30 2 20 2z" fill="url(#pin)"/><circle cx="20" cy="20" r="7" fill="#0B0921"/></svg>
+        <p><span>Noida Sector 117</span><br>Near Master Green Park<br>Amrapali Zodiac · Gate No. 2</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="abs box prize">
+    <div class="kicker">Prize Money</div>
+    <div class="lbl">Winner</div>
+    <div class="val anton"><span class="rs">₹</span>10,000</div>
+    <div class="lbl">Runner-Up</div>
+    <div class="val ru anton"><span class="rs">₹</span>5,000</div>
+    <div class="gift">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="#52278F"><path d="M3 12h8v10H5a2 2 0 0 1-2-2zM13 12h8v8a2 2 0 0 1-2 2h-6zM2 7h9v4H2zM13 7h9v4h-9z"/><path d="M12 7C10 2 5 1 5 4.500 5 6.500 8 7 12 7zM12 7c2-5 7-6 7-2.500C19 6.500 16 7 12 7z" fill="none" stroke="#52278F" stroke-width="1.800"/></svg>
+      Gift prizes for Under 6 &amp; Under 8
+    </div>
+  </div>
+
+  <div class="abs box cats">
+    <div class="kicker">Categories</div>
+    <ol>
+      <li><div><b>Under 6 &amp; 8</b><span>Mixed</span></div><em>Gift Prize</em></li>
+      <li><div><b>Under 10, 12, 14, 16</b><span>Singles · Boys &amp; Girls</span></div></li>
+      <li><div><b>Men's</b><span>Singles &amp; Doubles</span></div></li>
+      <li><div><b>Women's</b><span>Singles</span></div></li>
+      <li><div><b>Mixed</b><span>Doubles</span></div></li>
+    </ol>
+  </div>
+
+  <div class="abs rules">
+    <div class="kicker">Rules &amp; Regulations</div>
+    <ul>
+      <li>All matches on <b>Shayaan Sports Academy's 4&nbsp;clay&nbsp;courts</b></li>
+      <li>Last date of entry submission is <b>28&nbsp;January, before 5&nbsp;PM</b></li>
+      <li>Draw will be available on <b>29&nbsp;January, 7&nbsp;PM</b></li>
+      <li>Entry fee: <b>₹1,200 singles</b> · <b>₹2,000 doubles</b></li>
+      <li>Winner &amp; runner-up will be rewarded in <b>each category</b></li>
+      <li>Walkover time is <b>10 minutes</b></li>
+      <li>A player can enter a <b>maximum of 2 categories</b></li>
+    </ul>
+  </div>
+
+  <div class="abs contact">
+    <div class="kicker">Contact</div>
+    <div class="person"><div class="n">Haseeb Beg</div><div class="t">76830 53632</div></div>
+    <div class="person"><div class="n">Kavyanssh H Srivastav</div><div class="t">83688 00840</div></div>
+    <div class="person"><div class="n">Hafiz Beg</div><div class="t">99584 24763</div></div>
+  </div>
+
+  <div class="abs foot">* A category will only commence if an adequate number of players are participating in it, or it may be combined with another category.</div>
+</div>
+
+<script src="ribbons.js"></script>
+<script>
+  document.getElementById('ribbons').innerHTML =
+    ribbon([[1330, 40], [1060, 70], [860, 210], [830, 380], [960, 520], [1160, 620], [1250, 760], [1180, 900]],
+      [{ o: -78, w: 120, fill: 'url(#rPurple)' }, { o: 20, w: 64, fill: 'url(#rTeal)' }, { o: 88, w: 56, fill: 'url(#rNavy)' }], [0.45, 0.9]) +
+    ribbon([[-160, 1610], [40, 1730], [360, 1810]],
+      [{ o: -22, w: 34, fill: 'url(#rTeal2)', op: .6 }, { o: 22, w: 38, fill: '#52278F', op: .7 }]) +
+    ribbon([[-120, 260], [10, 120], [160, -60]],
+      [{ o: -20, w: 30, fill: '#3CB48A', op: .35 }, { o: 18, w: 34, fill: '#52278F', op: .6 }]);
+
+  // Fit the headline to the column, then flag the page as ready to capture
+  document.fonts.ready.then(async () => {
+    const t1 = document.getElementById('t1'), t2 = document.getElementById('t2');
+    t2.style.fontSize = '100px';
+    t1.style.fontSize = t2.style.fontSize = (100 * 1066 / t2.offsetWidth) + 'px';
+    await Promise.all([...document.images].map(i => i.decode()));
+    await document.fonts.ready;
+    document.body.dataset.ready = '1';
+  });
+</script>
+<script src="bleed.js"></script>
+</body>
+</html>
